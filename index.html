@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Pressure Widget</title>
+
+<!-- Google Font: Poppins Black -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@900&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  #text-pressure-container {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    text-align: center;
+    user-select: none;
+  }
+
+  h1 {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 900;
+    font-size: 100px;
+    line-height: 1;
+    display: inline-block;
+    margin: 0;
+    white-space: nowrap;
+    text-transform: uppercase;
+    transform-origin: center top;
+    color: #FFFFFF;
+  }
+
+  h1 span {
+    display: inline-block;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+    cursor: default;
+  }
+</style>
+</head>
+<body>
+
+<div id="text-pressure-container">
+  <h1 id="text-pressure-title"></h1>
+</div>
+
+<script>
+  const text = 'Hello, you';
+  const container = document.getElementById('text-pressure-container');
+  const title = document.getElementById('text-pressure-title');
+
+  // Create a span for each character
+  const chars = text.split('');
+  const spans = [];
+  chars.forEach(char => {
+    const span = document.createElement('span');
+    span.textContent = char;
+    title.appendChild(span);
+    spans.push(span);
+  });
+
+  // Mouse tracking
+  const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  const cursor = { x: mouse.x, y: mouse.y };
+
+  window.addEventListener('mousemove', e => {
+    cursor.x = e.clientX;
+    cursor.y = e.clientY;
+  });
+
+  const dist = (a, b) => {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    return Math.sqrt(dx*dx + dy*dy);
+  };
+
+  function animate() {
+    // Smooth cursor movement
+    mouse.x += (cursor.x - mouse.x) / 15;
+    mouse.y += (cursor.y - mouse.y) / 15;
+
+    const titleRect = title.getBoundingClientRect();
+    const maxDist = titleRect.width / 2;
+
+    spans.forEach(span => {
+      const rect = span.getBoundingClientRect();
+      const charCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      const d = dist(mouse, charCenter);
+
+      // 80% stronger movement
+      const move = Math.max(0, 18 - (18 * d / maxDist)); // original 10px → 18px
+      const rot = (Math.random() - 0.5) * move;
+
+      span.style.transform = `translateY(${-move}px) rotate(${rot}deg)`;
+      span.style.opacity = 1;
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+</script>
+
+</body>
+</html>
